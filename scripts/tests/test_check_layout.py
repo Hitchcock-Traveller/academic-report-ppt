@@ -269,6 +269,114 @@ class CheckLayoutUnit(unittest.TestCase):
         self.assertEqual(rc3, 1)
         self.assertTrue(any("accent text share" in p for p in d3["problems"]), d3["problems"])
 
+    def test_allow_text_colors_whitelist_passes(self):
+        """P03 / 35571 palette: whitelisted hex text colours pass with --allow-text-colors."""
+        prs, s = _base_deck()
+        _tb(s, 3.39, 6.0, 16.0, 0.9, "青字术语", size=18, color="0097A7")
+        _tb(s, 3.39, 7.0, 16.0, 0.9, "绿字术语", size=18, color="00B050")
+        _tb(s, 3.39, 8.0, 16.0, 0.9, "紫字术语", size=18, color="7030A0")
+        rc, d, _ = _run(prs)
+        self.assertEqual(rc, 1)                                   # default: colour fails
+        rc2, d2, _ = _run(prs, ["--allow-text-colors",
+                                "0097A7,00B050,7030A0,1F4E79,EF8600"])
+        self.assertEqual(rc2, 0, d2.get("problems"))
+        self.assertEqual(d2["thresholds"]["allow_text_colors"],
+                         "0097A7,00B050,7030A0,1F4E79,EF8600")
+
+    def test_allow_text_colors_other_colour_still_fails(self):
+        """A colour outside the whitelist (e.g. CGVC red D62728) still fails."""
+        prs, s = _base_deck()
+        _tb(s, 3.39, 6.0, 16.0, 0.9, "旧红字", size=18, color="D62728")
+        rc, d, _ = _run(prs, ["--allow-text-colors", "0097A7,00B050,7030A0,1F4E79,EF8600"])
+        self.assertEqual(rc, 1)
+        self.assertTrue(any("non-black" in p for p in d["problems"]), d["problems"])
+
+    def test_allow_text_colors_theme_still_fails(self):
+        """The palette whitelist must never unlock theme-scheme colours."""
+        prs, s = _base_deck()
+        box = s.shapes.add_textbox(Cm(3.39), Cm(6.0), Cm(12.0), Cm(0.9))
+        r = box.text_frame.paragraphs[0].add_run()
+        r.text = "主题色术语"
+        r.font.size = Pt(20)
+        r.font.color.theme_color = MSO_THEME_COLOR.ACCENT_1
+        rc, d, _ = _run(prs, ["--allow-text-colors", "0097A7,00B050,7030A0,1F4E79,EF8600"])
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(x.get("color") == "THEME-SCHEME"
+                            for x in d["per_slide"][0]["colour_bad"]),
+                        d["per_slide"][0]["colour_bad"])
+
+    def test_allow_text_colors_does_not_relax_budget_notes_or_overlap(self):
+        """Whitelisted colour is the ONLY thing that changes: hard gates still fire."""
+        prs, s = _base_deck()
+        _tb(s, 3.39, 6.0, 26.0, 1.0, "注：注释行仍被禁", size=14, color="0097A7")
+        rc, d, _ = _run(prs, ["--allow-text-colors", "0097A7"])
+        self.assertEqual(rc, 1)
+        self.assertTrue(d["per_slide"][0]["note_bad"], d)
+        prs2, s2 = _base_deck()
+        _tb(s2, 3.39, 6.0, 26.0, 2.0,
+            "这是一段很长的解释文字用来测试字数预算是否会被触发因为它已经超过了四十五个汉字的上限所以应当判为不合格",
+            size=16, color="0097A7")
+        rc2, d2, _ = _run(prs2, ["--allow-text-colors", "0097A7"])
+        self.assertEqual(rc2, 1)
+        self.assertTrue(any("body CJK chars" in p for p in d2["problems"]), d2["problems"])
+        prs3, s3 = _base_deck()
+        _tb(s3, 3.39, 10.0, 12.0, 1.0, "色字一", size=18, color="0097A7")
+        _tb(s3, 6.0, 10.3, 12.0, 1.0, "色字二", size=18, color="00B050")
+        rc3, d3, _ = _run(prs3, ["--allow-text-colors", "0097A7,00B050"])
+        self.assertEqual(rc3, 1)
+        kinds = [h["kind"] for h in d3["per_slide"][0]["overlaps"]]
+        self.assertIn("TEXT-TEXT", kinds)
+
+    def test_nav_strip_exempts_margin_only_for_text_inside(self):
+        """S02: text fully inside the left nav strip is exempt from MARGIN (and nothing else)."""
+        prs, _ = _new()
+        s = prs.slides.add_slide(prs.slide_layouts[6])
+        _tb(s, 0.10, 4.56, 4.60, 0.70, "1 背景", size=14, color="FFFFFF")
+        _tb(s, 5.30, 1.55, 20.0, 1.3, "窗点认得出，整窗对不上", size=20, bold=True)
+        _tb(s, 5.30, 6.0, 16.0, 1.0, "窗 Recall 0.8121，AP50 0.0075", size=14)
+        _tb(s, 28.9, 17.73, 2.0, 0.45, "2 / 10", size=10, color="595959")
+        rc, d, _ = _run(prs, ["--allow-white-text"])              # flag off: nav text is MARGIN
+        self.assertEqual(rc, 1)
+        self.assertIn("MARGIN", [h["kind"] for h in d["per_slide"][0]["overlaps"]])
+        rc2, d2, _ = _run(prs, ["--allow-white-text", "--nav-strip-cm", "4.88"])
+        self.assertEqual(rc2, 0, d2.get("problems"))
+        self.assertEqual(d2["thresholds"]["nav_strip_cm"], 4.88)
+
+    def test_nav_strip_outside_text_still_fails_margin(self):
+        """Text that pokes out of the nav strip is NOT exempt (e.g. x 0.10 w 12.0)."""
+        prs, _ = _new()
+        s = prs.slides.add_slide(prs.slide_layouts[6])
+        _tb(s, 0.10, 4.56, 12.0, 0.70, "1 背景 这一块伸出竖条了", size=14, color="FFFFFF")
+        _tb(s, 5.30, 1.55, 20.0, 1.3, "窗点认得出，整窗对不上", size=20, bold=True)
+        rc, d, _ = _run(prs, ["--allow-white-text", "--nav-strip-cm", "4.88"])
+        self.assertEqual(rc, 1)
+        self.assertIn("MARGIN", [h["kind"] for h in d["per_slide"][0]["overlaps"]])
+
+    def test_nav_strip_does_not_exempt_overlap(self):
+        """Two nav-strip texts overlapping each other still FAIL (zero overlap unchanged)."""
+        prs, _ = _new()
+        s = prs.slides.add_slide(prs.slide_layouts[6])
+        _tb(s, 0.10, 4.56, 4.60, 0.70, "1 背景", size=14, color="FFFFFF")
+        _tb(s, 0.10, 4.70, 4.60, 0.70, "2 方法", size=14, color="9BACBC")
+        _tb(s, 5.30, 1.55, 20.0, 1.3, "窗点认得出，整窗对不上", size=20, bold=True)
+        rc, d, _ = _run(prs, ["--allow-white-text", "--nav-strip-cm", "4.88"])
+        self.assertEqual(rc, 1)
+        kinds = [h["kind"] for h in d["per_slide"][0]["overlaps"]]
+        self.assertIn("TEXT-TEXT", kinds)
+
+    def test_nav_strip_does_not_exempt_title_or_body_budget(self):
+        """Nav strip labels still count toward the body CJK budget (hard gate unchanged)."""
+        prs, _ = _new()
+        s = prs.slides.add_slide(prs.slide_layouts[6])
+        _tb(s, 0.10, 4.56, 4.60, 0.70, "一", size=14, color="FFFFFF")
+        _tb(s, 5.30, 1.55, 20.0, 1.3, "标题", size=20, bold=True)
+        _tb(s, 5.30, 6.0, 25.0, 1.0,
+            "这一句正文已经明显超过了四十五个汉字的上限用来确认导航条标签也会被计入而非豁免再多写二十个字兜底",
+            size=14)
+        rc, d, _ = _run(prs, ["--allow-white-text", "--nav-strip-cm", "4.88"])
+        self.assertEqual(rc, 1)
+        self.assertTrue(any("body CJK chars" in p for p in d["problems"]), d["problems"])
+
     def test_bad_input_returns_2(self):
         self.assertEqual(CL.main([str(TMP / "missing.pptx")]), 2)
 

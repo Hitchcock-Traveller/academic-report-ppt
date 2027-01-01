@@ -8,16 +8,28 @@ This script makes those four failure modes machine-detectable.
 Usage:
   python check_layout.py deck.pptx [--max-body-chars 45] [--max-text-blocks 7]
                                    [--ban-notes] [--black-only] [--json]
+                                   [--allow-white-text] [--accent-text HEX]
+                                   [--allow-text-colors HEX,HEX,...]
+                                   [--nav-strip-cm FLOAT]
 
 Checks (per slide):
   1. overlap  : text-text / text-picture / picture-picture / line-text  (zero tolerance)
   2. typography: every EXPLICIT text colour must be neutral dark (black / grey system):
                  saturation (max-min RGB) <= 24 and mean RGB <= 140.
                  Blue / orange / red text fails.  (Chart PNG internals are out of scope.)
+                 White text passes only with --allow-white-text; a single accent colour
+                 passes only with --accent-text (<=12% of chars); a style palette (e.g.
+                 P03 = 35571) passes only via --allow-text-colors HEX,HEX,... (exact hex
+                 whitelist; theme-scheme colours still fail; every other gate unchanged).
   3. no notes : slide text must not contain explanatory-note prefixes or disclaimer phrases
                  (注：/说明：/来源：/口径：/仅供参考/不代表/非官方/...)
   4. budget   : body CJK chars (title & page number excluded) <= --max-body-chars;
                  text blocks per slide <= --max-text-blocks
+  5. margin   : text/picture must sit inside the 10% content box.
+                 --nav-strip-cm F (S02 left nav strip, 35571 measured 4.88 cm) exempts
+                 ONLY text boxes lying entirely inside the left strip [0,F] x [0,H] from
+                 the margin check.  Overlap / notes / budget / title / colour checks are
+                 NOT exempted.
 
 Exit codes: 0 = PASS, 1 = FAIL, 2 = bad input.
 """
@@ -96,7 +108,7 @@ def seg_hits_box(x1, y1, x2, y2, box, pad=0.05):
     return u0 <= u1
 
 
-def rgb_stats(rgb) -> tuple[int, int, int]:
+def rgb_stats(rgb) -> tuple[int, int, int, int, int]:
     r, g, b = rgb[0], rgb[1], rgb[2]
     return max(r, g, b) - min(r, g, b), (r + g + b) // 3, r, g, b
 
@@ -237,14 +249,28 @@ def slide_report(slide, idx, sw_in, sh_in, args):
     # box_in() returns inches -> convert the 10% content box from cm to inches
     L_M, R_M, T_M, B_M = ((3.39 - 0.45) / 2.54, (33.87 - 3.39 + 0.45) / 2.54,
                           (1.91 - 0.45) / 2.54, 18.35 / 2.54)
+    strip_in = float(getattr(args, "nav_strip_cm", 0.0) or 0.0) / 2.54
+
+    def in_nav_strip(box) -> bool:
+        """S02: text sitting entirely inside the left nav strip [0,F] x [0,H] (inches)."""
+        if strip_in <= 0:
+            return False
+        return (box[0] >= -SAFE_SLACK_IN and box[2] <= strip_in + 1e-6
+                and box[1] >= -SAFE_SLACK_IN and box[3] <= sh_in + SAFE_SLACK_IN)
+
     for name, b, *_ in [(t[0], t[1]) for t in texts] + [(p[0], p[1]) for p in pics]:
         if b[0] < L_M or b[2] > R_M or b[1] < T_M or b[3] > B_M:
+            if any(t[0] == name and in_nav_strip(t[1]) for t in texts):
+                continue
             hits.append({"kind": "MARGIN", "a": name, "b": "",
                          "box": [round(v, 2) for v in b]})
     # ---- 2. colour ----
     colour_bad = []
     sizes = []
     accent_hex = (args.accent_text or "").upper().lstrip("#")
+    allow_colors = {c.strip().upper().lstrip("#")
+                    for c in (getattr(args, "allow_text_colors", "") or "").split(",")
+                    if c.strip()}
     accent_chars = 0
     total_chars = 0
     for tn, tb, shp in texts:
@@ -257,6 +283,8 @@ def slide_report(slide, idx, sw_in, sh_in, args):
                 hexv = "%02X%02X%02X" % (r, g, b)
                 if accent_hex and hexv == accent_hex:
                     accent_chars += len(text.replace(" ", ""))
+                    continue
+                if hexv in allow_colors:
                     continue
                 if args.allow_white_text and min(r, g, b) >= 238:
                     continue
@@ -315,6 +343,12 @@ def main(argv=None) -> int:
                     help="style B/C/F: white text on dark bands is permitted")
     ap.add_argument("--accent-text", default="", metavar="HEX",
                     help="style E: one accent colour (e.g. D62728) allowed for <=12%% of chars")
+    ap.add_argument("--allow-text-colors", default="", metavar="HEX,HEX,...",
+                    help="style palette whitelist of explicit text colours, e.g. P03/35571: "
+                         "0097A7,00B050,7030A0,1F4E79,EF8600 (exact hex; theme colours still fail)")
+    ap.add_argument("--nav-strip-cm", type=float, default=0.0, metavar="FLOAT",
+                    help="S02 left nav strip width in cm (35571 measured 4.88); exempts ONLY "
+                         "text boxes lying fully inside [0,F] x [0,H] from the margin check")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
@@ -360,7 +394,9 @@ def main(argv=None) -> int:
                        "max_text_blocks": args.max_text_blocks,
                        "ban_notes": args.ban_notes, "black_only": args.black_only,
                        "allow_white_text": args.allow_white_text,
-                       "accent_text": args.accent_text},
+                       "accent_text": args.accent_text,
+                       "allow_text_colors": args.allow_text_colors,
+                       "nav_strip_cm": args.nav_strip_cm},
         "per_slide": rows, "problems": problems, "pass": not problems,
     }
     if args.json:

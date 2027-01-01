@@ -90,7 +90,8 @@ class WorkflowV3(unittest.TestCase):
         self.assertGreaterEqual(txt.count("check_layout.py"), 3)
         self.assertIn("chart-choice.md", txt)
         self.assertIn("layout-research.md", txt)
-        self.assertIn("黑色系", txt)
+        for kw in ("文字色系", "--allow-text-colors", "combination-guide.md", "style-gallery.md"):
+            self.assertIn(kw, txt, kw)
 
     @unittest.skipUnless(ORCH_PY.is_file(), "orchestrator venv missing")
     def test_workflow_validates_all_profiles(self):
@@ -113,7 +114,8 @@ class WorkflowV3(unittest.TestCase):
 
     def test_workflow_check_layout_gate_uses_explicit_flags(self):
         txt = WF.read_text(encoding="utf-8")
-        self.assertIn("--ban-notes --black-only", txt)
+        self.assertIn("--ban-notes --allow-white-text --allow-text-colors", txt)
+        self.assertIn("--nav-strip-cm 4.88", txt)
         self.assertNotIn("数据来源与预处理", "")  # no-op guard for readability
         self.assertIn("chart-choice", txt)
         self.assertIn("layout-research", txt)
