@@ -33,7 +33,7 @@ stages:
       把「风格基准」写进 PLAN.md：至少写清白底留白（白像素占比目标）、图片面积占比、大色块面积与小色块数量上限、每页单一主焦点、点云/主视觉气质（白底高对比单主体）、从参考 deck 的哪几页取版式；并写明将运行的 check_style.py 阈值与命令。
       把 10 页以内故事板、3D/图表资产清单、文案禁用词和验收命令写入 {run_dir}/PLAN.md；
       PLAN.md 必须含「完成判据」「事实清单」「叙事结构」「视觉资产」「验收」「风格基准」六节。
-      另加「图表选型」「版式几何」「风格选择」三节：每页写 数据任务→图型（读 references/chart-choice.md，含为何不用 bar/pie/3D 统计图）与 三种版式之一（大图页/左右分栏/大数字页，读 references/layout-research.md）；「风格选择」按 references/style-gallery.md §0 场景表选 S01–S10 之一（写编号+场景+一句依据，一套 deck 只用一种风格，token 取 style-gallery 对应节）；并写明：文字一律黑色系（例外仅暗底白字与强调红 ≤12% 字数，验收加 --allow-white-text --accent-text D62728）；每页正文 ≤45 汉字；无「注：/来源：/口径：/仅供参考」等注释与防御语；验收行含 check_layout.py。
+      另加「图表选型」「版式几何」「风格选择」三节：每页写 数据任务→图型（读 references/chart-choice.md，含为何不用 bar/pie/3D 统计图）与 三种版式之一（大图页/左右分栏/大数字页，读 references/layout-research.md）；「风格选择」按 references/style-gallery.md §0 场景表选 S01–S10 之一（写编号+场景+一句依据，一套 deck 只用一种风格，token 取 style-gallery 对应节）；若要混搭配色/图形语言，按 references/combination-guide.md 三轴选 L(S0x)×P(P0x)×C(C0x)（骨架带色=调色板 primary；全册 1 L + 1 P + 1 C；可用 scripts/combo_picker.py --random N --seed S 并记下 seed）；并写明：文字一律黑色系（例外仅暗底白字与强调红 ≤12% 字数，验收加 --allow-white-text --accent-text D62728）；每页正文 ≤45 汉字；无「注：/来源：/口径：/仅供参考」等注释与防御语；验收行含 check_layout.py。
       在 {workdir}/STATE.md 写入一行 tx: {run_id}。不得伪造数字或命令输出；最可能证伪点：{falsification}
     gate:
       - type: artifact

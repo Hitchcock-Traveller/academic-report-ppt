@@ -8,6 +8,11 @@
 3. 黑色系文字：`references/design-system.md §3/§7`（`check_layout --black-only`）
 4. 排版：`references/layout-research.md`（Naegle 2021 / Rougier 2014）+ `scripts/check_layout.py`（零遮挡硬门）
 
+## v3.3 / v3.4 三轴混搭（2027-01-01）
+- `references/combination-guide.md`：布局 **L**（S01–S10）× 配色 **P**（P01–P09，从 10 套 PDF 像素采样归并）× 图形语言 **C**（C1–C8）；10×9×8=720 → 合法 **607** → **16 条精选**（`--curated`）；`scripts/combo_picker.py`（`--all / --random N --seed S / --check L P C`）
+- v3.4 理论驱动硬规则（每条带出处，见 guide §1）：WCAG 2.2 对比度（大字≥3:1、小字≥4.5:1；白色 on P09 橙=2.63 被排除）+ 色相环（主×强调避开 30–90° 冲突带）+ NN/g 60-30-10 / 每页≤3色；`--check` 现场打印对比度/色相差
+- 三条原则：全册 1 个 L + 1 个 P + 1 个 C；带色=调色板 primary；不跨 P 拼色
+
 ## v3.2 风格画廊（2027-01-01）
 5. **风格按场景选**：`references/style-gallery.md` —— **10 套风格 S01–S10**（来自 ICML 2024 oral 原 slides；组会→S03 极简白底、长答辩→S02 左侧竖导航条、会议 oral→S07 靛紫色带页眉 / S01 深蓝顶栏带、理论→S05、立场→S04、对外路演→S10）——场景→风格表在 §0，选定写进 `PLAN.md`「风格选择」。
    - 跨风格不变：一页一观点 / ≠45 汉字 / 无注释 / 零遮挡；例外色 `--allow-white-text --accent-text D62728`（红字 ≤12%）。
@@ -18,6 +23,8 @@
 - 图表选型：`references/chart-choice.md`（v3）
 - 排版调研：`references/layout-research.md`（v3）
 - 风格画廊（10 套 S01–S10）：`references/style-gallery.md`（v3.2）
+- 混搭指南（L×P×C）：`references/combination-guide.md`（v3.3）
+- 混搭选择器：`scripts/combo_picker.py`（v3.3）
 - 文案规范：`references/copy-style.md`
 - 3D/图表配方：`references/3d-charts-recipes.md`
 - 交付门：`references/delivery-gates.md`

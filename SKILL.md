@@ -14,6 +14,7 @@ description: 科研学术智能体团队的科研汇报 PPT 固定工作流（v3
 3. **文字黑色系**：标题/正文/图题/子图号一律黑（`#000000`–`#333333`；辅助灰 `#666666`）；**禁止蓝/橙/彩色文字**。强调用粗体或浅底块；颜色只用于图表标记与线（顶刊色板）。
 4. **排版到位、零遮挡**：12 列栅格（`references/layout-research.md`）；只用三种版式（大图页 / 左右分栏 / 大数字页）；图位全册固定；文本 ↔ 文本 / 文本 ↔ 图 / 线穿字 / 文字溢出框 → **一律 FAIL**（`scripts/check_layout.py`）。
 5. **风格按场景选（v3.2）**：`references/style-gallery.md` **10 套风格 S01–S10**（来自 ICML 2024 oral 原 slides）：组会→S03 极简白底；长答辩→S02 左侧竖导航条；会议 oral→S07 靛紫色带页眉 / S01 深蓝顶栏带；理论→S05；立场→S04；对外路演→S10。选定写进 `PLAN.md`「风格选择」。
+6. **三轴混搭（v3.4 · 理论驱动）**：布局 L(S01–S10) × 配色 P(P01–P09) × 图形语言 C(C1–C8) —— 不是 10! 排列，而是笛卡尔积再被**设计学硬规则**剪枝：**720 → 607 合法** → 16 条精选（`references/combination-guide.md`，含理论出处表）。硬规则 = WCAG 2.2 对比度（大字 ≥3:1、小字 ≥4.5:1；例：P09 橙 #F0824A 上白字 2.63 → 不得配白字色带骨架）+ 色相环（主×强调 色相差避开 30–90° 冲突带）+ NN/g 60-30-10 / 每页 ≤3 色。机器可查 `scripts/combo_picker.py`（`--check L P C` 打印对比度与色相差）。**原则**：全册只 1 个 L + 1 个 P + 1 个 C；骨架带色/竖条色 = 调色板 `primary`；不跨 P 拼色（红字 ≤12%、暗底白字只在带内）。
 
 ## Defaults
 
@@ -82,7 +83,7 @@ description: 科研学术智能体团队的科研汇报 PPT 固定工作流（v3
 
 ## Step 5: 排版（12 列栅格 + 三种版式）
 
-- 先按 `references/style-gallery.md §0` 选定风格（S01–S10；PLAN.md 写「风格选择」：编号 + 场景 + 依据），再按该风格的 token（色带/竖条/标题色/字号）排版；白字/红字例外用 `check_layout.py --allow-white-text --accent-text D62728`。
+- 先按 `references/style-gallery.md §0` 选定风格（S01–S10；PLAN.md 写「风格选择」：编号 + 场景 + 依据），再按该风格的 token（色带/竖条/标题色/字号）排版；要**混搭**（换配色 / 换图形语言）时按 `references/combination-guide.md` 三轴选（L×P×C：布局 × 配色 × 图形语言），骨架带色 = 调色板 primary；白字/红字例外用 `check_layout.py --allow-white-text --accent-text D62728`。
 - 读 `references/layout-research.md`：几何（左右 3.39、上 1.91、标题带 1.91–3.60、主内容 3.80–16.90、页码右下 17.50）；12 列栅格 `gx(i)=3.39+2.2825·i`，列宽 1.9825，沟 0.30。
 - **只用三种版式**：① 大图页（图整宽 27.09×9–11 + 1 句）；② 左右分栏（图 6–7 列 + 要点 3–4 列，间距 ≥0.8 cm，中心对齐）；③ 大数字页/封面。
 - 一页 ≤6 元素；不叠第四层（不要底栏脚注/进度条/多卡片）。
@@ -121,6 +122,7 @@ description: 科研学术智能体团队的科研汇报 PPT 固定工作流（v3
 - `references/chart-choice.md`：**高级图表选型**（任务→图型表、实现配方、禁止清单）
 - `references/layout-research.md`：**学术 PPT 排版调研 + 版式规范**（Naegle 2021 / Rougier 2014 → 几何/元素预算/零遮挡）
 - `references/style-gallery.md`：**10 套风格 S01–S10 + 场景→风格表**（来自 ICML 2024 oral slides；v3.2）
+- `references/combination-guide.md`：**三轴混搭指南（理论驱动）**（布局 L × 配色 P01–P09 × 图形语言 C1–C8；WCAG 对比度 + 色相环硬规则；720→607→16 精选；v3.4）
 - `references/design-system.md`：白底学术风、黑色文字系统、配色、字体、版式、页脚
 - `references/copy-style.md`：文案规范（简洁、自信、无注释、无防御）
 - `references/3d-charts-recipes.md`：3D 点云渲染、误差图、对比图配方
@@ -130,4 +132,5 @@ description: 科研学术智能体团队的科研汇报 PPT 固定工作流（v3
 - `scripts/check_style.py`：白像素/图片面积/色块/字号/图片唯一性
 - `scripts/check_layout.py`：**零遮挡 + 黑字 + 无注释 + 字数/块数预算**（v3 新）
 - `scripts/deck_template.py`：可复用版式模板
+- `scripts/combo_picker.py`：L×P×C 混搭选择器（`--all` / `--curated` / `--random N --seed S` / `--check L P C`）
 - `decisions.md`：skill 创建与调整记录（含 v3 2027-01-01）

@@ -51,10 +51,11 @@ class SkillWiring(unittest.TestCase):
         skill_md = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         for name in ("chart-choice.md", "layout-research.md", "design-system.md",
                      "copy-style.md", "3d-charts-recipes.md", "delivery-gates.md",
-                     "examples.md", "style-gallery.md"):
+                     "examples.md", "style-gallery.md", "combination-guide.md"):
             self.assertTrue((SKILL / "references" / name).is_file(), name)
             self.assertIn("references/" + name, skill_md)
-        for name in ("check_deck.py", "check_style.py", "check_layout.py", "deck_template.py"):
+        for name in ("check_deck.py", "check_style.py", "check_layout.py", "deck_template.py",
+                     "combo_picker.py"):
             self.assertTrue((SCRIPTS / name).is_file(), name)
             self.assertIn("scripts/" + name, skill_md)
 

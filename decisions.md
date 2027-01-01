@@ -48,7 +48,7 @@
 ## 2027-01-01 · 发布到 GitHub
 
 - 仓库：https://github.com/Hitchcock-Traveller/academic-report-ppt（public，MIT，main 分支，commit 2a408c0）。
-- 发布方式：脱敏 staging 目录 `~`（本机绝对路径替换为占位符；workflows/academic_ppt.yaml 的 skill_roots 改为相对路径 ../../skills 与 ../../../.config/opencode/skills）；
+- 发布方式：脱敏 staging 目录 `C:\Users\rog\repos\academic-report-ppt`（本机绝对路径替换为占位符；workflows/academic_ppt.yaml 的 skill_roots 改为相对路径 ../../skills 与 ../../../.config/opencode/skills）；
   用 git credential manager 的 GitHub 凭证建 repo 并 push（article-architect / github-push-fast 内嵌 token 已 401 过期，已弃用该路径）。
 - 已上传 20 个文件（SKILL.md、8 references、4 scripts、2 tests、workflows、README、LICENSE、.gitignore、decisions.md）。
 
@@ -64,3 +64,17 @@
 - 归纳 10 种风格（一套一个，不再合并）：S01 深蓝顶栏带(35550) / S02 左侧竖导航条(35571) / S03 极简白底(35505) / S04 红黑双色(35474) / S05 纯白居中公式(35528) / S06 底部深色页码条(35535) / S07 靛紫色带页眉(35549) / S08 深海军蓝页眉+灰面板(35504) / S09 黑白细页眉(35532) / S10 渐变封面(35574) + 场景→风格表。
 - 新增 `references/style-gallery.md`；SKILL.md 加第 5 层「风格按场景选」+ Defaults「版式风格」行；layout-research / README 加指针；workflow gate contains 加「风格选择」。
 - `check_layout.py` 加 `--allow-white-text` 与 `--accent-text HEX`（≤12% 字数）；33 测试 OK。
+
+## 2027-01-01 · v3.3 三轴混搭（布局 × 配色 × 图形语言）
+
+- 背景：Hitchcock 指出有的 deck 配色好、有的排版好、有的图表好，问能否组合；10! 太多。
+- 方案：把 10 套拆成三个独立维度——L 布局（沿用 S01–S10）、P 配色（从 10 套 PDF 40dpi 采样归并 9 套 P01–P09：35474/35528 同红黑 → P06；35505 无色 → P08）、C 图形语言（C1–C8）。
+- 组合 = 每维选 1 个的笛卡尔积：10×9×8=720；硬规则（C2 需深主色；C4 需红强调）→ 合法 660；精选 16 条（--curated）；随机抽样 `--random N --seed S` 可复现。
+- 三条原则：全册只 1 个 L+1 个 P+1 个 C；骨架带色 = 调色板 primary；不跨 P 拼色。
+- 新增 `references/combination-guide.md`、`scripts/combo_picker.py`、`scripts/tests/test_combo_picker.py`。
+
+## 2027-01-01 · v3.4 混搭规则理论化（WCAG 2.2 对比度 + 色相环）
+
+- H 要求「组合不能随意，要有设计学/美术学理论依据」。librarian 检索（unit U-20270101-17，k3.1-pro 月度配额耗尽→deepseek-flash 回退）核实来源：WCAG 2.2 SC 1.4.3（4.5:1 正文 / 3:1 大字；4.499 不算过）、WCAG 相对亮度公式、NN/g（60-30-10；limit palette to three colors；harmony 类型/triadic 120°）、Crameri 2020 Nat Commun 11:5444（rainbow 误差>7%）、Okabe-Ito CUD、IxDF grid/Gestalt、IBM Carbon 调色板。
+- `combo_picker.py` v3.4 改为理论驱动：`contrast()` / `rel_luminance()` / `hue_diff()` / `harmony_zone()`；LAYOUT_NEEDS（S01/S07/S08 带白字大字≥3；S02/S06 条白字小字≥4.5；S04 强调色标题≥3；S05 强调色正文≥4.5；S10 封面白或黑取高者≥3）+ CHART_NEEDS（C2 反白≥4.5；C4 红字≥4.5 且暖色；C7 面板黑字≥4.5）+ 色相冲突带（30–90°）。
+- 结果：720 → 合法 607（原 660）；16 条精选全合法；未核实项（Itten 精确角度、ColorBrewer 类别上限、Okabe-Ito hex、Mayer URL）已标注。
