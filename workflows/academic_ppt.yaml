@@ -1,6 +1,6 @@
 name: academic_ppt
 version: 3
-description: 科研学术汇报 PPT 固定工作流（v3.2：v2 风格基准/check_style + check_layout 硬门：零遮挡/黑字/无注/字数预算；高级图表选型 + 版式规范 + 10 套风格 S01–S10 按场景选）：事实卡与风格基准 → 真实数据3D/图表构建 → 机械验收（含配色/留白/色块/排版门禁）→ 跨家族复核 → 归档 → 报告
+description: 科研学术汇报 PPT 固定工作流（v3.5：v2 风格基准/check_style + check_layout 硬门：零遮挡/黑字/无注/字数预算；高级图表选型 + 版式规范 + 10 套风格 S01–S10 按场景选 + 三轴混搭 L×P×C（WCAG 对比度/色相规则，607 合法））：事实卡与风格基准 → 真实数据3D/图表构建 → 机械验收（含配色/留白/色块/排版门禁）→ 跨家族复核 → 归档 → 报告
 skill_roots:
   # relative to this file (~/.agents/orchestrator/workflows/) -> portable across machines
   - ../../../.config/opencode/skills   # ~/.config/opencode/skills
@@ -29,7 +29,7 @@ stages:
       交付 PPTX 路径（由 --test-script 传入）：{test_script}
       工作目录：{workdir}
       先读 {workdir} 的 STATE/REPORT/指标 JSON/diagnostics/已有图，建立事实台账（值 / 指标名 / 模型 / 划分 / 来源）。
-      同时读 academic-report-ppt 的 SKILL.md 与 references/{design-system,chart-choice,layout-research,style-gallery}.md，并对照绿土杯 v4 参考版（<REF_DECK_DIR>/绿土杯-单木枝叶分离-学术汇报-v4.pptx 及同目录 preview_v4/slide1..10.png；若任务另给风格参考图，以任务参考为准）。**注意：v4 是 v2 时代产物，在 v3 门禁下为 FAIL（97 处蓝字、白字编号方块、36pt 标题、1.5cm 边距、4 处重叠、13 文本块）——只借白底/留白/单焦点/细线/短图注，不得照搬其蓝色标题、白字方块、36pt、边距与多文本块。**
+      同时读 academic-report-ppt 的 SKILL.md 与 references/{design-system,chart-choice,layout-research,style-gallery,combination-guide}.md，并对照绿土杯 v4 参考版（<REF_DECK_DIR>/绿土杯-单木枝叶分离-学术汇报-v4.pptx 及同目录 preview_v4/slide1..10.png；若任务另给风格参考图，以任务参考为准）。**注意：v4 是 v2 时代产物，在 v3 门禁下为 FAIL（97 处蓝字、白字编号方块、36pt 标题、1.5cm 边距、4 处重叠、13 文本块）——只借白底/留白/单焦点/细线/短图注，不得照搬其蓝色标题、白字方块、36pt、边距与多文本块。**
       把「风格基准」写进 PLAN.md：至少写清白底留白（白像素占比目标）、图片面积占比、大色块面积与小色块数量上限、每页单一主焦点、点云/主视觉气质（白底高对比单主体）、从参考 deck 的哪几页取版式；并写明将运行的 check_style.py 阈值与命令。
       把 10 页以内故事板、3D/图表资产清单、文案禁用词和验收命令写入 {run_dir}/PLAN.md；
       PLAN.md 必须含「完成判据」「事实清单」「叙事结构」「视觉资产」「验收」「风格基准」六节。
@@ -50,7 +50,7 @@ stages:
     invoker_skills: true
     prompt: |
       按 {run_dir}/PLAN.md 在 {workdir} 产出科研汇报 PPTX 到 {test_script}。
-      先加载 academic-report-ppt 与 scientific-slides，并读 references/{design-system,chart-choice,layout-research,style-gallery}.md 与 scripts/deck_template.py；按 PLAN.md「风格选择」选定的 S0x 风格 token（色带/竖条/标题色/字号，见 style-gallery.md）与 scripts/deck_template.py（v3 几何：3.39 边距 / 标题 1.91–3.60 / 30pt 黑标题）实现；绿土杯 v4 的 preview_v4 只作白底留白/单焦点/细线/短图注的量级对照（其蓝字标题、白字方块、36pt、1.5cm 边距不得照搬）。打开 <REF_DECK_DIR>/preview_v4/slide1..10.png 与 references/layout-research.md 后再排版。
+      先加载 academic-report-ppt 与 scientific-slides，并读 references/{design-system,chart-choice,layout-research,style-gallery,combination-guide}.md 与 scripts/deck_template.py；按 PLAN.md「风格选择」选定的 S0x 风格 token（色带/竖条/标题色/字号，见 style-gallery.md）与 scripts/deck_template.py（v3 几何：3.39 边距 / 标题 1.91–3.60 / 30pt 黑标题）实现；绿土杯 v4 的 preview_v4 只作白底留白/单焦点/细线/短图注的量级对照（其蓝字标题、白字方块、36pt、1.5cm 边距不得照搬）。打开 <REF_DECK_DIR>/preview_v4/slide1..10.png 与 references/layout-research.md 后再排版。
       正文/标题/图注/notes 用简洁自信中文、去掉防御式表达和底部小字注记；图表/3D 必须来自真实数据文件（点云优先真实离散点渲染：白底、高对比、单一主体、大留白；禁止面片/旧截图冒充电云）。
       每页只承担一个焦点（主视觉或大数字，≥页面 35–45%；全册图片面积均值 ≥0.30）；用模板/原生形状，不要满页浅蓝填色卡片：白像素均值 ≥0.78、>4cm² 实心色块总面积 ≤650 cm²、每页大色块 ≤4、小色块 ≤60、图片不重复且长边 ≥1600；同一语义同色，不用装饰性杂色。
       文字一律黑色系（标题黑、禁彩色字）；一页一观点（正文 ≤45 汉字、视觉元素 ≤6、无「注：/来源：/口径：/仅供参考/不代表」注释与防御语，图下仅 1 行图题 ≤14 汉字）；图表按 references/chart-choice.md 选型（Sankey/dumbbell/raincloud/bullet/slope…），禁饼图、3D 统计图、bar+errorbar 单用、双轴、rainbow；版式按 references/layout-research.md（12 列栅格、三种版式、块间距 ≥0.5 cm、文本框留 10–15% 余量、零遮挡）。
@@ -92,7 +92,7 @@ stages:
     prompt: |
       `{sandbox}` 是 {workdir} 的隔离副本；真实目录与 {run_dir} 只读。请复核 {test_script} 与 {run_dir}/PLAN.md、preview/ 截图。若 {test_script} 在工作目录内且 >8MiB，它也会被强制复制进沙箱；若 {test_script} 在工作目录外，则只读其绝对路径并记录 sha256，不要复制或改写。
       效率约束：预算 12 次非写入工具调用；最多 3 个问题；先写 REVIEW.md 骨架；只读给定证据包/指定文件与截图，不重推原始数据；给出结论即停。
-      按 academic-report-ppt 检查：≤10 页、16:9、真实数据3D/图表覆盖、数字可回溯、文案无 AI 口吻/防御式表达、无底部小字注记、无溢出/重叠；并核对 v3 四层：check_layout.py 是否 PASS（零遮挡 / 文字黑色系 / 无「注：」等注释行 / 正文 ≤45 汉字 / 文本块 ≤12）、标题是否 ≤18 汉字、图下是否只有 1 行图题、图表是否按 chart-choice 选型（无饼图 / 3D 统计图 / 双轴 / rainbow）；并核对 PLAN.md「风格选择」所选 S0x 是否与成稿一致（style-gallery.md §1 的色带/竖条/标题色/字号），风格内例外色是否落在 --allow-white-text / --accent-text 范围内。
+      按 academic-report-ppt 检查：≤10 页、16:9、真实数据3D/图表覆盖、数字可回溯、文案无 AI 口吻/防御式表达、无底部小字注记、无溢出/重叠；并核对 v3 四层：check_layout.py 是否 PASS（零遮挡 / 文字黑色系 / 无「注：」等注释行 / 正文 ≤45 汉字 / 文本块 ≤12）、标题是否 ≤18 汉字、图下是否只有 1 行图题、图表是否按 chart-choice 选型（无饼图 / 3D 统计图 / 双轴 / rainbow）；并核对 PLAN.md「风格选择」所选 S0x 是否与成稿一致（style-gallery.md §1 的色带/竖条/标题色/字号），风格内例外色是否落在 --allow-white-text / --accent-text 范围内；若为混搭组合（PLAN 写了 L/P/C），用 scripts/combo_picker.py --check L P C 核对 VALID。
       风格复核（必做）：对照 绿土杯 v4 的 preview_v4 与 references/design-system.md，核对 check_style.py 指标（白像素均值 ≥0.78、图片面积均值 ≥0.30、hero pages ≥5、>4cm² 实心色块总面积 ≤650 cm²、每页大色块 ≤4、小色块 ≤60、图片不重复且长边 ≥1600、字号 ≥9.5、无重复图），并逐页看 preview 截图判断“白底留白、每页一个焦点、去卡片化、点云单主体高对比、不是满页信息图”；不达标写进 open_items，严重偏离写 BLOCKED。 注：v4 仅作风格量级对照（白底/留白/焦点/色块），其蓝字、白字方块、36pt、1.5cm 边距在 v3 下为 FAIL，不得照搬。
       核对被审对象就是 {test_script} 这个最终交付文件（在 REVIEW.md 的 reviewed_inputs 里记它的 sha256），不要把其它副本当交付物。
       全部数字只读核对，不编造；无法查看的图片或命令如实写明。

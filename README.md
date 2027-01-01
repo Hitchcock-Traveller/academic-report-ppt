@@ -1,6 +1,6 @@
 # academic-report-ppt
 
-科研学术智能体团队的科研汇报 PPT 技能（**v3.2**，2027-01-01）：白底克制学术风、**黑色系文字**、**一页一观点**（≤45 汉字、≤6 元素、无注释/无防御语）、**高级图表**（按任务选型：Sankey / dumbbell / raincloud / bullet / slope …，禁默认条形/折线/饼/3D 统计图）、真实数据 3D 点云、12 列栅格排版与**零遮挡硬门**、机械 + 量化 + 跨家族复核。
+科研学术智能体团队的科研汇报 PPT 技能（**v3.5**，2027-01-02）：白底克制学术风、**黑色系文字**、**一页一观点**（≤45 汉字、≤6 元素、无注释/无防御语）、**高级图表**（按任务选型：Sankey / dumbbell / raincloud / bullet / slope …，禁默认条形/折线/饼/3D 统计图）、真实数据 3D 点云、12 列栅格排版与**零遮挡硬门**、机械 + 量化 + 跨家族复核。
 
 ## v3 四层（2027-01-01）
 1. 图表高级：`references/chart-choice.md`
@@ -37,5 +37,5 @@
 - **版式/排版硬门：`scripts/check_layout.py`（v3）**
 - 单元/集成测试：`scripts/tests/`（`python -m unittest discover -s scripts/tests`）
 - 可复用版式模板：`scripts/deck_template.py`
-- 固定工作流：`C:\Users\rog\.agents\orchestrator\workflows\academic_ppt.yaml`（v3：mechanical_gate 加入 check_layout）
+- 固定工作流：`~/.agents/orchestrator/workflows/academic_ppt.yaml`（v3：mechanical_gate 加入 check_layout）
 - 决策记录：`decisions.md`
