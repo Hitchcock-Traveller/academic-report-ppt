@@ -1,6 +1,6 @@
 # academic-report-ppt
 
-科研学术智能体团队的科研汇报 PPT 技能（**v3**，2027-01-01）：白底克制学术风、**黑色系文字**、**一页一观点**（≤45 汉字、≤6 元素、无注释/无防御语）、**高级图表**（按任务选型：Sankey / dumbbell / raincloud / bullet / slope …，禁默认条形/折线/饼/3D 统计图）、真实数据 3D 点云、12 列栅格排版与**零遮挡硬门**、机械 + 量化 + 跨家族复核。
+科研学术智能体团队的科研汇报 PPT 技能（**v3.2**，2027-01-01）：白底克制学术风、**黑色系文字**、**一页一观点**（≤45 汉字、≤6 元素、无注释/无防御语）、**高级图表**（按任务选型：Sankey / dumbbell / raincloud / bullet / slope …，禁默认条形/折线/饼/3D 统计图）、真实数据 3D 点云、12 列栅格排版与**零遮挡硬门**、机械 + 量化 + 跨家族复核。
 
 ## v3 四层（2027-01-01）
 1. 图表高级：`references/chart-choice.md`
@@ -8,11 +8,16 @@
 3. 黑色系文字：`references/design-system.md §3/§7`（`check_layout --black-only`）
 4. 排版：`references/layout-research.md`（Naegle 2021 / Rougier 2014）+ `scripts/check_layout.py`（零遮挡硬门）
 
+## v3.2 风格画廊（2027-01-01）
+5. **风格按场景选**：`references/style-gallery.md` —— **10 套风格 S01–S10**（来自 ICML 2024 oral 原 slides；组会→S03 极简白底、长答辩→S02 左侧竖导航条、会议 oral→S07 靛紫色带页眉 / S01 深蓝顶栏带、理论→S05、立场→S04、对外路演→S10）——场景→风格表在 §0，选定写进 `PLAN.md`「风格选择」。
+   - 跨风格不变：一页一观点 / ≠45 汉字 / 无注释 / 零遮挡；例外色 `--allow-white-text --accent-text D62728`（红字 ≤12%）。
+
 ## 文件
 - 主文件：`SKILL.md`
 - 设计规范：`references/design-system.md`
 - 图表选型：`references/chart-choice.md`（v3）
 - 排版调研：`references/layout-research.md`（v3）
+- 风格画廊（10 套 S01–S10）：`references/style-gallery.md`（v3.2）
 - 文案规范：`references/copy-style.md`
 - 3D/图表配方：`references/3d-charts-recipes.md`
 - 交付门：`references/delivery-gates.md`

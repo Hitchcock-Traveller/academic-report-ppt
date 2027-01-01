@@ -6,6 +6,8 @@
 > - FT Visual Vocabulary（GitHub `Financial-Times/chart-doctor/visual-vocabulary`）与 From Data to Viz（data-to-viz.com）的分类阅读。
 > - 本团队实证：v18（2026-01-01）盲审记录 `v18\review\REVIEW-V18-{MECH,VISUAL}.md`；绿土杯 v4 基线 `references/examples.md`。
 
+> **v3.2 起**：版式风格 10 选 1 见 `style-gallery.md`（S01–S10，按场景选；本文件 §1.2 的 12 列栅格/内容区是共同底盘）。
+
 ## 1. 从调研到规则（v3 版式规范）
 
 ### 1.1 每页的「元素预算」（Naegle Rule 1/3/7）

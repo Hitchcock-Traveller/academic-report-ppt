@@ -48,12 +48,19 @@
 ## 2027-01-01 · 发布到 GitHub
 
 - 仓库：https://github.com/Hitchcock-Traveller/academic-report-ppt（public，MIT，main 分支，commit 2a408c0）。
-- 发布方式：脱敏 staging 目录 `C:\Users\rog\repos\academic-report-ppt`（本机绝对路径替换为占位符；workflows/academic_ppt.yaml 的 skill_roots 改为相对路径 ../../skills 与 ../../../.config/opencode/skills）；
+- 发布方式：脱敏 staging 目录 `~`（本机绝对路径替换为占位符；workflows/academic_ppt.yaml 的 skill_roots 改为相对路径 ../../skills 与 ../../../.config/opencode/skills）；
   用 git credential manager 的 GitHub 凭证建 repo 并 push（article-architect / github-push-fast 内嵌 token 已 401 过期，已弃用该路径）。
 - 已上传 20 个文件（SKILL.md、8 references、4 scripts、2 tests、workflows、README、LICENSE、.gitignore、decisions.md）。
 
 ## 2027-01-01 · v3.1 色板：CGVC 暖橙·蓝（H 从 22 篇顶会论文 + 3 轮 10 选里选定）
 
-- H 浏览 `D:\Scientific _Reference\01-Papers` 22 篇论文主图页（80+ 页，3 轮各 10 个候选）后选定 CGVC（2026）Fig 2/3 + Fig 6/7 的配色。
+- H 浏览 `<reference-lib>\01-Papers` 22 篇论文主图页（80+ 页，3 轮各 10 个候选）后选定 CGVC（2026）Fig 2/3 + Fig 6/7 的配色。
 - 新增 `design-system.md §8`：流程图/原理图模块浅底+描边（#FDEBD0/#CFE2F3/#D5E8D4/#F8CECC + #E8A33D/#2E7DB8/#2D9F2D/#D52727）、数据图焦点 #D62728 + 基线 tab10 族、雷达 5 色、顺序色带、v19 四张图的角色映射。
 - SKILL Defaults 图表色行改指针 → §8；chart-choice 顶部加默认色板提示。
+
+## 2027-01-01 · v3.2 风格画廊（10 套 S01–S10，来自 ICML 2024 oral slides）
+
+- 下载 10 套 ICML 2024 oral slides（icml.cc/media/icml-2024/Slides/<id>.pdf；`<reference-lib>\05-Talk-Slides\icml-2024\`），合并 287 页合集 `ICML2024-oral-slides-合集.pptx`。
+- 归纳 10 种风格（一套一个，不再合并）：S01 深蓝顶栏带(35550) / S02 左侧竖导航条(35571) / S03 极简白底(35505) / S04 红黑双色(35474) / S05 纯白居中公式(35528) / S06 底部深色页码条(35535) / S07 靛紫色带页眉(35549) / S08 深海军蓝页眉+灰面板(35504) / S09 黑白细页眉(35532) / S10 渐变封面(35574) + 场景→风格表。
+- 新增 `references/style-gallery.md`；SKILL.md 加第 5 层「风格按场景选」+ Defaults「版式风格」行；layout-research / README 加指针；workflow gate contains 加「风格选择」。
+- `check_layout.py` 加 `--allow-white-text` 与 `--accent-text HEX`（≤12% 字数）；33 测试 OK。

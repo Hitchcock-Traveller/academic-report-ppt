@@ -247,6 +247,28 @@ class CheckLayoutUnit(unittest.TestCase):
         rc, d, _ = _run_file(demo)
         self.assertEqual(rc, 0, d.get("problems"))
 
+    def test_white_text_allowed_with_flag(self):
+        prs, s = _base_deck()
+        _tb(s, 3.39, 6.0, 16.0, 0.9, "深底白字", size=18, color="FFFFFF")
+        rc, d, _ = _run(prs)
+        self.assertEqual(rc, 1)                      # default: white fails
+        rc2, d2, _ = _run(prs, ["--allow-white-text"])
+        self.assertEqual(rc2, 0, d2.get("problems"))
+
+    def test_accent_text_flag_and_budget(self):
+        prs, s = _base_deck()
+        _tb(s, 3.39, 6.0, 16.0, 0.9, "红", size=18, color="D62728")   # 1 char -> share ~3%
+        rc, d, _ = _run(prs)
+        self.assertEqual(rc, 1)                      # default: colour fails
+        rc2, d2, _ = _run(prs, ["--accent-text", "D62728"])
+        self.assertEqual(rc2, 0, d2.get("problems"))
+        # 超预算：满屏红字（accent share >12%）
+        prs2, s2 = _base_deck()
+        _tb(s2, 3.39, 6.0, 26.0, 0.9, "红" * 40, size=18, color="D62728")
+        rc3, d3, _ = _run(prs2, ["--accent-text", "D62728"])
+        self.assertEqual(rc3, 1)
+        self.assertTrue(any("accent text share" in p for p in d3["problems"]), d3["problems"])
+
     def test_bad_input_returns_2(self):
         self.assertEqual(CL.main([str(TMP / "missing.pptx")]), 2)
 

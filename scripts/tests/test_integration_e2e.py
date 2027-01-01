@@ -51,7 +51,7 @@ class SkillWiring(unittest.TestCase):
         skill_md = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         for name in ("chart-choice.md", "layout-research.md", "design-system.md",
                      "copy-style.md", "3d-charts-recipes.md", "delivery-gates.md",
-                     "examples.md"):
+                     "examples.md", "style-gallery.md"):
             self.assertTrue((SKILL / "references" / name).is_file(), name)
             self.assertIn("references/" + name, skill_md)
         for name in ("check_deck.py", "check_style.py", "check_layout.py", "deck_template.py"):
@@ -71,6 +71,14 @@ class SkillWiring(unittest.TestCase):
         lr = (SKILL / "references" / "layout-research.md").read_text(encoding="utf-8")
         for kw in ("Naegle", "Rougier", "12 列栅格", "check_layout", "0.50"):
             self.assertIn(kw, lr, kw)
+
+    def test_style_gallery_has_ten_styles(self):
+        sg = (SKILL / "references" / "style-gallery.md").read_text(encoding="utf-8")
+        for i in range(1, 11):
+            self.assertIn("### S%02d" % i, sg)
+        for kw in ("场景 → 风格", "S03 极简白底", "S02 左侧竖导航条", "S07 靛紫色带页眉",
+                   "S01 深蓝顶栏带", "渐变满版封面", "跨风格硬约束"):
+            self.assertIn(kw, sg, kw)
 
 
 @unittest.skipUnless(WF.is_file(), "workflow yaml not found (set ACADEMIC_PPT_WORKFLOW)")
@@ -108,7 +116,8 @@ class WorkflowV3(unittest.TestCase):
         self.assertNotIn("数据来源与预处理", "")  # no-op guard for readability
         self.assertIn("chart-choice", txt)
         self.assertIn("layout-research", txt)
-        self.assertIn("图表选型, 版式几何", txt)
+        self.assertIn("style-gallery", txt)
+        self.assertIn("图表选型, 版式几何, 风格选择", txt)
 
 
 class CliSmoke(unittest.TestCase):

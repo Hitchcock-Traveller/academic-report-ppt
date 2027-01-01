@@ -244,19 +244,30 @@ def slide_report(slide, idx, sw_in, sh_in, args):
     # ---- 2. colour ----
     colour_bad = []
     sizes = []
+    accent_hex = (args.accent_text or "").upper().lstrip("#")
+    accent_chars = 0
+    total_chars = 0
     for tn, tb, shp in texts:
+        total_chars += len(shp.text_frame.text.replace(" ", ""))
         for text, rgb in text_runs(shp):
             if rgb == "theme":
                 colour_bad.append({"shape": tn, "color": "THEME-SCHEME", "text": text[:20]})
             elif rgb is not None:
-                sat, mean, r, g, b = rgb_stats(rgb)
+                r, g, b = rgb[0], rgb[1], rgb[2]
+                hexv = "%02X%02X%02X" % (r, g, b)
+                if accent_hex and hexv == accent_hex:
+                    accent_chars += len(text.replace(" ", ""))
+                    continue
+                if args.allow_white_text and min(r, g, b) >= 238:
+                    continue
+                sat, mean = rgb_stats(rgb)[0], rgb_stats(rgb)[1]
                 if sat > 24 or mean > 140:
-                    colour_bad.append({"shape": tn, "color": "%02X%02X%02X" % (r, g, b),
-                                       "text": text[:20]})
+                    colour_bad.append({"shape": tn, "color": hexv, "text": text[:20]})
         for p in shp.text_frame.paragraphs:
             for r in p.runs:
                 if r.font.size is not None:
                     sizes.append(r.font.size.pt)
+    accent_share = round(accent_chars / max(1, total_chars), 3)
     # ---- 3. banned notes / disclaimers ----
     joined = "\n".join(shp.text_frame.text for _, _, shp in texts)
     note_bad = [w for w in BANNED_NOTE if w in joined]
@@ -286,6 +297,7 @@ def slide_report(slide, idx, sw_in, sh_in, args):
         "slide": idx, "overlaps": hits, "colour_bad": colour_bad,
         "note_bad": note_bad, "body_cjk": body_cjk, "text_blocks": blocks,
         "title_guess": title_txt[:30], "title_cjk": title_cjk, "title_wraps": title_wraps,
+        "accent_share": accent_share,
     }
 
 
@@ -299,6 +311,10 @@ def main(argv=None) -> int:
     ap.add_argument("--allow-notes", dest="ban_notes", action="store_false")
     ap.add_argument("--black-only", dest="black_only", action="store_true", default=True)
     ap.add_argument("--allow-colour", dest="black_only", action="store_false")
+    ap.add_argument("--allow-white-text", action="store_true", default=False,
+                    help="style B/C/F: white text on dark bands is permitted")
+    ap.add_argument("--accent-text", default="", metavar="HEX",
+                    help="style E: one accent colour (e.g. D62728) allowed for <=12%% of chars")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
@@ -335,11 +351,16 @@ def main(argv=None) -> int:
         if r.get("title_wraps"):
             problems.append("slide %d: title wraps to >1 line (%s)" % (
                 r["slide"], r.get("title_guess", "")[:18]))
+        if r.get("accent_share", 0) > 0.12:
+            problems.append("slide %d: accent text share %.0f%% > 12%%" % (
+                r["slide"], r["accent_share"] * 100))
     result = {
         "file": args.deck, "slides": len(rows),
         "thresholds": {"max_body_chars": args.max_body_chars,
                        "max_text_blocks": args.max_text_blocks,
-                       "ban_notes": args.ban_notes, "black_only": args.black_only},
+                       "ban_notes": args.ban_notes, "black_only": args.black_only,
+                       "allow_white_text": args.allow_white_text,
+                       "accent_text": args.accent_text},
         "per_slide": rows, "problems": problems, "pass": not problems,
     }
     if args.json:
