@@ -7,7 +7,7 @@
 - **诊断 (diagnosis)**: 绿土杯学术汇报 PPT 经历 v1（文本/卡片偏多）→ v2（真实 3D 点云与图表）→ v3（去页脚/小字注记）→ v4（图表增强、文案去 AI 味与防御式表达），经验散落在项目脚本与 references；需要团队级固定 skill，避免不同模型/agent 漂移。
 - **候选修订 (candidates considered)**: A) 只写一条 SKILL.md 规则清单；B) SKILL.md + references + scripts + orchestrator 工作流；C) 直接复制项目脚本作为模板。选 B：既有可读规则，也可被 LangGraph orchestrator 以原文注入与固定顺序执行；C 与具体项目路径耦合，A 容易漂移。
 - **评估证据 (evaluation evidence)**: v4 PPT 通过 `officecli validate`、`view issues=0`、10 页/16:9/9 图/全页 notes；`check_deck.py` PASS；视觉与数字独立复核 PASS（见 `<REF_DECK_DIR>\REVIEW-U-20261223-03.md`）。语言规则来自 `de-ai-writer`、`write-dachuang-proposals`、`dachuang-application`。
-- **结果 (result)**: 建立 `~/.agents/skills/academic-report-ppt\`（SKILL.md + 5 references + check_deck.py）；配套工作流 `~/.agents/orchestrator/workflows/academic_ppt.yaml` 固定阶段顺序、模型家族与交付门。
+- **结果 (result)**: 建立 `~/.agents/skills/academic-report-ppt\`（SKILL.md + 5 references + check_deck.py）；配套工作流 `C:\Users\rog\.agents\orchestrator\workflows\academic_ppt.yaml` 固定阶段顺序、模型家族与交付门。
 - **source**: 本会话（2026-12-23）绿土杯 PPT v4 迭代。
 
 ## 2026-12-23 · 复核效率优化
@@ -78,3 +78,11 @@
 - H 要求「组合不能随意，要有设计学/美术学理论依据」。librarian 检索（unit U-20270101-17，k3.1-pro 月度配额耗尽→deepseek-flash 回退）核实来源：WCAG 2.2 SC 1.4.3（4.5:1 正文 / 3:1 大字；4.499 不算过）、WCAG 相对亮度公式、NN/g（60-30-10；limit palette to three colors；harmony 类型/triadic 120°）、Crameri 2020 Nat Commun 11:5444（rainbow 误差>7%）、Okabe-Ito CUD、IxDF grid/Gestalt、IBM Carbon 调色板。
 - `combo_picker.py` v3.4 改为理论驱动：`contrast()` / `rel_luminance()` / `hue_diff()` / `harmony_zone()`；LAYOUT_NEEDS（S01/S07/S08 带白字大字≥3；S02/S06 条白字小字≥4.5；S04 强调色标题≥3；S05 强调色正文≥4.5；S10 封面白或黑取高者≥3）+ CHART_NEEDS（C2 反白≥4.5；C4 红字≥4.5 且暖色；C7 面板黑字≥4.5）+ 色相冲突带（30–90°）。
 - 结果：720 → 合法 607（原 660）；16 条精选全合法；未核实项（Itten 精确角度、ColorBrewer 类别上限、Okabe-Ito hex、Mayer URL）已标注。
+
+## 2027-01-02 · v3.5 理论来源复核（4 项 UNVERIFIED 全补证）
+
+- Okabe–Ito 8 色：CUD Fig.16（jfly.uni-koeln.de/color/image/pallete.jpg）印 RGB 0–255，转 hex #000000 #E69F00 #56B4E9 #009E73 #F0E442 #0072B2 #D55E00 #CC79A7。
+- ColorBrewer 定性上限：官方 cb.csv（axismaps/colorbrewer）→ 8 个 qualitative scheme 最大 12 类（Paired/Set3=12）。
+- 色相角度：colourwheel.org/colour-harmony/（分裂互补 0/150/210°、同类 ±30°）+ IxDF color-theory（analogous、complementary、split-complementary、triadic 120°）+ NN/g 120°；Itten/Munsell 原典无角度数字页面（标注）。
+- Mayer 三原则：Cambridge Core《Multimedia Learning》Ch.4 Coherence、Handbook Ch.12、Mayer 2020 PDF （coherence / signaling / spatial contiguity 原话）。
+- guide 升 v3.5；测试加 7 个 hex + 6 个关键词断言。

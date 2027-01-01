@@ -8,6 +8,9 @@
 3. 黑色系文字：`references/design-system.md §3/§7`（`check_layout --black-only`）
 4. 排版：`references/layout-research.md`（Naegle 2021 / Rougier 2014）+ `scripts/check_layout.py`（零遮挡硬门）
 
+## v3.5 来源复核（2027-01-02）
+- 原 4 项 UNVERIFIED 全部补证：Okabe–Ito 8 色 hex（#000000 #E69F00 #56B4E9 #009E73 #F0E442 #0072B2 #D55E00 #CC79A7，由 CUD Fig.16 的 RGB 换算）；ColorBrewer 定性上限 = 12 类（官方 cb.csv）；色相角度 150°/210° + ±30° + 120°（colourwheel.org + IxDF + NN/g）；Mayer 三原则（Cambridge Core 章节 + Mayer 2020 PDF）。残留：Itten/Munsell 原典无角度数字页面（角度属工具约定，已在 guide §1.1 标注）
+
 ## v3.3 / v3.4 三轴混搭（2027-01-01）
 - `references/combination-guide.md`：布局 **L**（S01–S10）× 配色 **P**（P01–P09，从 10 套 PDF 像素采样归并）× 图形语言 **C**（C1–C8）；10×9×8=720 → 合法 **607** → **16 条精选**（`--curated`）；`scripts/combo_picker.py`（`--all / --random N --seed S / --check L P C`）
 - v3.4 理论驱动硬规则（每条带出处，见 guide §1）：WCAG 2.2 对比度（大字≥3:1、小字≥4.5:1；白色 on P09 橙=2.63 被排除）+ 色相环（主×强调避开 30–90° 冲突带）+ NN/g 60-30-10 / 每页≤3色；`--check` 现场打印对比度/色相差
@@ -34,5 +37,5 @@
 - **版式/排版硬门：`scripts/check_layout.py`（v3）**
 - 单元/集成测试：`scripts/tests/`（`python -m unittest discover -s scripts/tests`）
 - 可复用版式模板：`scripts/deck_template.py`
-- 固定工作流：`~/.agents/orchestrator/workflows/academic_ppt.yaml`（v3：mechanical_gate 加入 check_layout）
+- 固定工作流：`C:\Users\rog\.agents\orchestrator\workflows\academic_ppt.yaml`（v3：mechanical_gate 加入 check_layout）
 - 决策记录：`decisions.md`

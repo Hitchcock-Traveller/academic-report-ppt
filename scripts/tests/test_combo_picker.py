@@ -96,6 +96,11 @@ class ComboUnit(unittest.TestCase):
         self.assertIn("4.5:1", g)
         self.assertIn("3:1", g)
         self.assertIn("色相", g)
+        # v3.5: the 4 previously-unverified items are now sourced in the guide
+        for hexv in ("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7"):
+            self.assertIn(hexv, g, hexv)
+        for kw in ("Mayer", "cambridge.org", "colourwheel.org", "Paired", "150°", "210°"):
+            self.assertIn(kw, g, kw)
 
 
 if __name__ == "__main__":
