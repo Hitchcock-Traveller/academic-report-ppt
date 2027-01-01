@@ -86,3 +86,9 @@
 - 色相角度：colourwheel.org/colour-harmony/（分裂互补 0/150/210°、同类 ±30°）+ IxDF color-theory（analogous、complementary、split-complementary、triadic 120°）+ NN/g 120°；Itten/Munsell 原典无角度数字页面（标注）。
 - Mayer 三原则：Cambridge Core《Multimedia Learning》Ch.4 Coherence、Handbook Ch.12、Mayer 2020 PDF （coherence / signaling / spatial contiguity 原话）。
 - guide 升 v3.5；测试加 7 个 hex + 6 个关键词断言。
+
+## 2027-01-02 · v3.6 P03/S02 改为 35571 原版实测（H 指定 v19 全用这份 PDF 的颜色/排版/文字色系）
+
+- PyMuPDF 解析 35571.pdf（SparseTSF ICML 2024 Oral, 18p, 720×405pt）：P03 原值（采样近似 #1F5C8B/#A8C4DC/#F5F8FB/#E8873A）作废，改为实测：primary #1F4E79、secondary #9BACBC、panel #FFCD8C、accent #0097A7；辅助面板 #76F2FF；文字强调 #0097A7 #00B050 #7030A0 #1F4E79 #EF8600；数据 #1F77B4 #199AD4 #FEA83A #FFAB40 #00B050 #7030A0 #FF0000；高亮 #FFFF00 #FF00FF #31EBFF #92D050；灰 #434343 #595959 #3C3C3C #B3B3B3。
+- S02 几何实测：左竖条 103.7pt/720 = 14.4%（旧写 10% 错）；导航 14pt（x=3pt，首行 y≈97，行距 50.5）；标题黑 20pt；正文 14pt；页脚居中 8pt #3C3C3C；页码 10pt #595959；封面横幅 130.4pt=32.2% 页高（y 122.5→252.9）、白字 40pt/18pt。
+- 组合数 607 → 614（P03 的 accent 3.51 使 S04 过 3:1）；curated #11/#16 改名深蓝青长报告/深蓝青路演；测试同步。

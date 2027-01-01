@@ -20,7 +20,7 @@ class ComboUnit(unittest.TestCase):
         self.assertEqual(len(cp.CHARTS), 8)
         allv = cp.all_valid()
         self.assertEqual(len(cp.LAYOUTS) * len(cp.PALETTES) * len(cp.CHARTS), 720)
-        self.assertEqual(len(allv), 607)
+        self.assertEqual(len(allv), 614)
 
     def test_wcag_contrast(self):
         # WCAG 2.x relative luminance / contrast ratio
@@ -32,7 +32,7 @@ class ComboUnit(unittest.TestCase):
 
     def test_hue_harmony_zones(self):
         self.assertEqual(cp.harmony_zone("#16233F", "#E1001A"), "split")      # P01 132 deg
-        self.assertEqual(cp.harmony_zone("#1F5C8B", "#E8873A"), "complementary")  # P03 180 deg
+        self.assertEqual(cp.harmony_zone("#1F4E79", "#0097A7"), "analogous")  # P03: 209 vs 186 = 23 deg
         self.assertEqual(cp.harmony_zone("#1F2F3D", "#2384B4"), "analogous")  # P02 8 deg
         self.assertEqual(cp.harmony_zone("#3D3DB8", "#B83DB8"), "clash")      # 240 vs 300 = 60 deg
         self.assertEqual(cp.harmony_zone("#111111", "#E4002B"), "neutral")    # P07-like greys
@@ -45,13 +45,14 @@ class ComboUnit(unittest.TestCase):
         self.assertTrue(cp.valid("S05", "P06", "C4"))
         self.assertFalse(cp.valid("S05", "P07", "C4"))   # black accent, not warm
         self.assertFalse(cp.valid("S05", "P02", "C4"))   # blue accent contrast 4.17 < 4.5
-        self.assertFalse(cp.valid("S05", "P03", "C4"))   # orange accent contrast 2.64
+        self.assertFalse(cp.valid("S05", "P03", "C4"))   # teal accent contrast 3.51 < 4.5 and not warm
         # S01 band needs white title contrast >= 3
         self.assertFalse(cp.valid("S01", "P09", "C1"))
         # S10 gradient cover: light primary allowed because dark ink is chosen (cover_ink_ok)
         self.assertTrue(cp.valid("S10", "P09", "C8"))
-        # S04 accent title needs >= 3; P03's accent 2.64 fails
-        self.assertFalse(cp.valid("S04", "P03", "C1"))
+        # S04 accent title needs >= 3; P03 teal 3.51 passes, P09 orange 2.69 fails
+        self.assertTrue(cp.valid("S04", "P03", "C1"))
+        self.assertFalse(cp.valid("S04", "P09", "C1"))
         self.assertTrue(cp.valid("S04", "P06", "C1"))
 
     def test_curated_valid_and_unique(self):
@@ -72,7 +73,7 @@ class ComboUnit(unittest.TestCase):
         self.assertEqual((rc1, rc2), (0, 0))
         self.assertEqual(o1, o2)
         self.assertNotEqual(o1, run("--random", "6", "--seed", "12")[1])
-        self.assertIn("607", run("--all")[1])
+        self.assertIn("614", run("--all")[1])
         rc, o = run("--check", "S02", "P01", "C7")
         self.assertEqual(rc, 0)
         self.assertIn("VALID", o)
@@ -91,7 +92,7 @@ class ComboUnit(unittest.TestCase):
         for k in cp.CHARTS:
             self.assertIn(k, g)
         self.assertIn("720", g)
-        self.assertIn("607", g)
+        self.assertIn("614", g)
         self.assertIn("WCAG", g)
         self.assertIn("4.5:1", g)
         self.assertIn("3:1", g)
