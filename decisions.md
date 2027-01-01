@@ -44,3 +44,16 @@
 - P1-7 workflow 提示词加 v4 限定、去重复句、goal_contract gate contains 加「图表选型」「版式几何」；
 - P2-7 gate 命令显式 `--ban-notes --black-only`；P2-8 SKILL 图表色加 chart-choice 交叉引用。
 - 单测 20 + 集成 7 + E2E 4 = 31 OK；基线 v18/v17/v4 均 FAIL（旧版），demo PASS。
+
+## 2027-01-01 · 发布到 GitHub
+
+- 仓库：https://github.com/Hitchcock-Traveller/academic-report-ppt（public，MIT，main 分支，commit 2a408c0）。
+- 发布方式：脱敏 staging 目录 `C:\Users\rog\repos\academic-report-ppt`（本机绝对路径替换为占位符；workflows/academic_ppt.yaml 的 skill_roots 改为相对路径 ../../skills 与 ../../../.config/opencode/skills）；
+  用 git credential manager 的 GitHub 凭证建 repo 并 push（article-architect / github-push-fast 内嵌 token 已 401 过期，已弃用该路径）。
+- 已上传 20 个文件（SKILL.md、8 references、4 scripts、2 tests、workflows、README、LICENSE、.gitignore、decisions.md）。
+
+## 2027-01-01 · v3.1 色板：CGVC 暖橙·蓝（H 从 22 篇顶会论文 + 3 轮 10 选里选定）
+
+- H 浏览 `D:\Scientific _Reference\01-Papers` 22 篇论文主图页（80+ 页，3 轮各 10 个候选）后选定 CGVC（2026）Fig 2/3 + Fig 6/7 的配色。
+- 新增 `design-system.md §8`：流程图/原理图模块浅底+描边（#FDEBD0/#CFE2F3/#D5E8D4/#F8CECC + #E8A33D/#2E7DB8/#2D9F2D/#D52727）、数据图焦点 #D62728 + 基线 tab10 族、雷达 5 色、顺序色带、v19 四张图的角色映射。
+- SKILL Defaults 图表色行改指针 → §8；chart-choice 顶部加默认色板提示。
