@@ -1,6 +1,6 @@
 name: academic_ppt
 version: 3
-description: 科研学术汇报 PPT 固定工作流（v3.6：文字色系按所选 P 调色板（--allow-text-colors 白名单；v19=P03/35571 白名单 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B）+ S02 左竖条 --nav-strip-cm 4.88；三轴 614 合法；v2 风格基准/check_style + check_layout 硬门：零遮挡/黑字/无注/字数预算；高级图表选型 + 版式规范 + 10 套风格 S01–S10 按场景选 + 三轴混搭 L×P×C（WCAG 对比度/色相规则，607 合法））：事实卡与风格基准 → 真实数据3D/图表构建 → 机械验收（含配色/留白/色块/排版门禁）→ 跨家族复核 → 归档 → 报告
+description: 科研学术汇报 PPT 固定工作流（v3.6：文字色系按所选 P 调色板（--allow-text-colors 白名单；v19=P03/35571 白名单 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B）+ S02 左竖条 --nav-strip-cm 4.88 --max-palette-text-share 0.30；三轴 614 合法；v2 风格基准/check_style + check_layout 硬门：零遮挡/黑字/无注/字数预算；高级图表选型 + 版式规范 + 10 套风格 S01–S10 按场景选 + 三轴混搭 L×P×C（WCAG 对比度/色相规则，607 合法））：事实卡与风格基准 → 真实数据3D/图表构建 → 机械验收（含配色/留白/色块/排版门禁）→ 跨家族复核 → 归档 → 报告
 skill_roots:
   # relative to this file (~/.agents/orchestrator/workflows/) -> portable across machines
   - ../../../.config/opencode/skills   # ~/.config/opencode/skills
@@ -29,11 +29,11 @@ stages:
       交付 PPTX 路径（由 --test-script 传入）：{test_script}
       工作目录：{workdir}
       先读 {workdir} 的 STATE/REPORT/指标 JSON/diagnostics/已有图，建立事实台账（值 / 指标名 / 模型 / 划分 / 来源）。
-      同时读 academic-report-ppt 的 SKILL.md 与 references/{design-system,chart-choice,layout-research,style-gallery,combination-guide}.md，并对照绿土杯 v4 参考版（~/比赛/森林激光雷达大赛2026/绿土杯PPT-20261223-v2/绿土杯-单木枝叶分离-学术汇报-v4.pptx 及同目录 preview_v4/slide1..10.png；若任务另给风格参考图，以任务参考为准）。**注意：v4 是 v2 时代产物，在 v3 门禁下为 FAIL（97 处蓝字、白字编号方块、36pt 标题、1.5cm 边距、4 处重叠、13 文本块）——只借白底/留白/单焦点/细线/短图注，不得照搬其蓝色标题、白字方块、36pt、边距与多文本块。**
+      同时读 academic-report-ppt 的 SKILL.md 与 references/{design-system,chart-choice,layout-research,style-gallery,combination-guide}.md，并对照绿土杯 v4 参考版（<REF_DECK_DIR>/绿土杯-单木枝叶分离-学术汇报-v4.pptx 及同目录 preview_v4/slide1..10.png；若任务另给风格参考图，以任务参考为准）。**注意：v4 是 v2 时代产物，在 v3 门禁下为 FAIL（97 处蓝字、白字编号方块、36pt 标题、1.5cm 边距、4 处重叠、13 文本块）——只借白底/留白/单焦点/细线/短图注，不得照搬其蓝色标题、白字方块、36pt、边距与多文本块。**
       把「风格基准」写进 PLAN.md：至少写清白底留白（白像素占比目标）、图片面积占比、大色块面积与小色块数量上限、每页单一主焦点、点云/主视觉气质（白底高对比单主体）、从参考 deck 的哪几页取版式；并写明将运行的 check_style.py 阈值与命令。
       把 10 页以内故事板、3D/图表资产清单、文案禁用词和验收命令写入 {run_dir}/PLAN.md；
       PLAN.md 必须含「完成判据」「事实清单」「叙事结构」「视觉资产」「验收」「风格基准」六节。
-      另加「图表选型」「版式几何」「风格选择」三节：每页写 数据任务→图型（读 references/chart-choice.md，含为何不用 bar/pie/3D 统计图）与 三种版式之一（大图页/左右分栏/大数字页，读 references/layout-research.md）；「风格选择」按 references/style-gallery.md §0 场景表选 S01–S10 之一（写编号+场景+一句依据，一套 deck 只用一种风格，token 取 style-gallery 对应节）；若要混搭配色/图形语言，按 references/combination-guide.md 三轴选 L(S0x)×P(P0x)×C(C0x)（骨架带色=调色板 primary；全册 1 L + 1 P + 1 C；可用 scripts/combo_picker.py --random N --seed S 并记下 seed）；并写明：文字色系按所选 P 调色板的 token（combination-guide：黑白灰 #000000/#434343/#3C3C3C/#595959/#9BACBC + P 的强调色白名单；暗底白字只在骨架带内；强调红 ≤12% 字数）；验收行写全 check_layout 参数：--ban-notes、有白字加 --allow-white-text、有红字 --accent-text HEX、P 的强调色白名单 --allow-text-colors HEX,HEX,…（v19/P03=35571：0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B）、S02 左竖条加 --nav-strip-cm 4.88；design-system.md §8（CGVC 暖橙·蓝）在选用 P03/35571 时作废（v19 只用 35571 色）；每页正文 ≤45 汉字；无「注：/来源：/口径：/仅供参考」等注释与防御语；验收行含 check_layout.py。
+      另加「图表选型」「版式几何」「风格选择」三节：每页写 数据任务→图型（读 references/chart-choice.md，含为何不用 bar/pie/3D 统计图）与 三种版式之一（大图页/左右分栏/大数字页，读 references/layout-research.md）；「风格选择」按 references/style-gallery.md §0 场景表选 S01–S10 之一（写编号+场景+一句依据，一套 deck 只用一种风格，token 取 style-gallery 对应节）；若要混搭配色/图形语言，按 references/combination-guide.md 三轴选 L(S0x)×P(P0x)×C(C0x)（骨架带色=调色板 primary；全册 1 L + 1 P + 1 C；可用 scripts/combo_picker.py --random N --seed S 并记下 seed）；并写明：文字色系按所选 P 调色板的 token（combination-guide：黑白灰 #000000/#434343/#3C3C3C/#595959/#9BACBC + P 的强调色白名单；暗底白字只在骨架带内；强调红 ≤12% 字数）；验收行写全 check_layout 参数：--ban-notes、有白字加 --allow-white-text、有红字 --accent-text HEX、P 的强调色白名单 --allow-text-colors HEX,HEX,…（v19/P03=35571：0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B）、S02 左竖条加 --nav-strip-cm 4.88 --max-palette-text-share 0.30；design-system.md §8（CGVC 暖橙·蓝）在选用 P03/35571 时作废（v19 只用 35571 色）；每页正文 ≤45 汉字；无「注：/来源：/口径：/仅供参考」等注释与防御语；验收行含 check_layout.py。
       在 {workdir}/STATE.md 写入一行 tx: {run_id}。不得伪造数字或命令输出；最可能证伪点：{falsification}
     gate:
       - type: artifact
@@ -50,27 +50,27 @@ stages:
     invoker_skills: true
     prompt: |
       按 {run_dir}/PLAN.md 在 {workdir} 产出科研汇报 PPTX 到 {test_script}。
-      先加载 academic-report-ppt 与 scientific-slides，并读 references/{design-system,chart-choice,layout-research,style-gallery,combination-guide}.md 与 scripts/deck_template.py；按 PLAN.md「风格选择」选定的 S0x 风格 token（色带/竖条/标题色/字号，见 style-gallery.md）与 scripts/deck_template.py（v3 几何：3.39 边距 / 标题 1.91–3.60 / 30pt 黑标题）实现；绿土杯 v4 的 preview_v4 只作白底留白/单焦点/细线/短图注的量级对照（其蓝字标题、白字方块、36pt、1.5cm 边距不得照搬）。打开 ~/比赛/森林激光雷达大赛2026/绿土杯PPT-20261223-v2/preview_v4/slide1..10.png 与 references/layout-research.md 后再排版。
+      先加载 academic-report-ppt 与 scientific-slides，并读 references/{design-system,chart-choice,layout-research,style-gallery,combination-guide}.md 与 scripts/deck_template.py；按 PLAN.md「风格选择」选定的 S0x 风格 token（色带/竖条/标题色/字号，见 style-gallery.md）与 scripts/deck_template.py（v3 几何：3.39 边距 / 标题 1.91–3.60 / 30pt 黑标题）实现；绿土杯 v4 的 preview_v4 只作白底留白/单焦点/细线/短图注的量级对照（其蓝字标题、白字方块、36pt、1.5cm 边距不得照搬）。打开 <REF_DECK_DIR>/preview_v4/slide1..10.png 与 references/layout-research.md 后再排版。
       正文/标题/图注/notes 用简洁自信中文、去掉防御式表达和底部小字注记；图表/3D 必须来自真实数据文件（点云优先真实离散点渲染：白底、高对比、单一主体、大留白；禁止面片/旧截图冒充电云）。
       每页只承担一个焦点（主视觉或大数字，≥页面 35–45%；全册图片面积均值 ≥0.30）；用模板/原生形状，不要满页浅蓝填色卡片：白像素均值 ≥0.78、>4cm² 实心色块总面积 ≤650 cm²、每页大色块 ≤4、小色块 ≤60、图片不重复且长边 ≥1600；同一语义同色，不用装饰性杂色。
       文字色系按 PLAN「风格选择」的 P 调色板（黑白灰 #000000/#434343/#3C3C3C/#595959/#9BACBC + P 的强调色白名单；暗底白字仅骨架带内；强调色文字 ≤12% 字数；不用主题色 scheme 色）；一页一观点（正文 ≤45 汉字、视觉元素 ≤6、无「注：/来源：/口径：/仅供参考/不代表」注释与防御语，图下仅 1 行图题 ≤14 汉字）；图表按 references/chart-choice.md 选型（Sankey/dumbbell/raincloud/bullet/slope…），禁饼图、3D 统计图、bar+errorbar 单用、双轴、rainbow；版式按 references/layout-research.md（12 列栅格、三种版式、块间距 ≥0.5 cm、文本框留 10–15% 余量、零遮挡）。
       每页有 speaker notes；保留原始旧版本不覆盖；逐页导出截图到 {workdir}/preview/（文件名 slide1.png … slideN.png，供 check_style 用）。
-      完成前自己跑：check_deck.py --min-images 7、officecli validate、check_style.py "{test_script}" --preview-dir "{workdir}/preview" --require-preview、check_layout.py "{test_script}" --ban-notes --allow-white-text --allow-text-colors <P 的强调色白名单> [--accent-text HEX] [--nav-strip-cm 4.88]（v19/P03=35571：--allow-text-colors 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B --allow-white-text --nav-strip-cm 4.88；白字/强调色必须与 style-gallery 该风格一致且强调色 ≤12% 字数）。
+      完成前自己跑：check_deck.py --min-images 7、officecli validate、check_style.py "{test_script}" --preview-dir "{workdir}/preview" --require-preview --min-white-fraction 0.68 --max-big-fill-area-cm2 1500、check_layout.py "{test_script}" --ban-notes --allow-white-text --allow-text-colors <P 的强调色白名单> [--accent-text HEX] [--nav-strip-cm 4.88 --max-palette-text-share 0.30]（v19/P03=35571：--allow-text-colors 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B --allow-white-text --nav-strip-cm 4.88 --max-palette-text-share 0.30；白字/强调色必须与 style-gallery 该风格一致且强调色 ≤12% 字数）。
       最终验收对象就是 {test_script} 这个路径；禁止另交一份测不过的副本。若由主窗口另起脚本重建或返修最终文件，必须对该最终文件重新跑完 mechanical_gate + cross_family_review + archive 才算通过。证伪重点：{falsification}
     gate:
       - {type: command, command: "python ~/.agents/bin/check_plan_only.py --session {session_id}"}
       - {type: artifact, path: "{test_script}"}
       - {type: command, command: 'python ~/.agents/skills/academic-report-ppt/scripts/check_deck.py "{test_script}" --min-images 7'}
       - {type: command, command: 'officecli validate "{test_script}"'}
-      - {type: command, command: 'python ~/.agents/skills/academic-report-ppt/scripts/check_style.py "{test_script}" --preview-dir "{workdir}/preview" --require-preview'}
-      - {type: command, command: 'python ~/.agents/skills/academic-report-ppt/scripts/check_layout.py "{test_script}" --ban-notes --allow-white-text --allow-text-colors 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B --nav-strip-cm 4.88'}
+      - {type: command, command: 'python ~/.agents/skills/academic-report-ppt/scripts/check_style.py "{test_script}" --preview-dir "{workdir}/preview" --require-preview --min-white-fraction 0.68 --max-big-fill-area-cm2 1500'}
+      - {type: command, command: 'python ~/.agents/skills/academic-report-ppt/scripts/check_layout.py "{test_script}" --ban-notes --allow-white-text --allow-text-colors 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B --nav-strip-cm 4.88 --max-palette-text-share 0.30'}
   - id: mechanical_gate
     title: 机械验收与冻结
     kind: command
     commands:
       - 'python ~/.agents/skills/academic-report-ppt/scripts/check_deck.py "{test_script}" --min-images 7'
-      - 'python ~/.agents/skills/academic-report-ppt/scripts/check_style.py "{test_script}" --preview-dir "{workdir}/preview" --require-preview'
-      - 'python ~/.agents/skills/academic-report-ppt/scripts/check_layout.py "{test_script}" --ban-notes --allow-white-text --allow-text-colors 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B --nav-strip-cm 4.88'
+      - 'python ~/.agents/skills/academic-report-ppt/scripts/check_style.py "{test_script}" --preview-dir "{workdir}/preview" --require-preview --min-white-fraction 0.68 --max-big-fill-area-cm2 1500'
+      - 'python ~/.agents/skills/academic-report-ppt/scripts/check_layout.py "{test_script}" --ban-notes --allow-white-text --allow-text-colors 0097A7,00B050,7030A0,1F4E79,EF8600,9BACBC,0F6A7B --nav-strip-cm 4.88 --max-palette-text-share 0.30'
       - 'officecli validate "{test_script}"'
       - 'officecli view "{test_script}" issues'
       - 'officecli view "{test_script}" text'

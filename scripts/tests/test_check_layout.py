@@ -327,6 +327,20 @@ class CheckLayoutUnit(unittest.TestCase):
         kinds = [h["kind"] for h in d3["per_slide"][0]["overlaps"]]
         self.assertIn("TEXT-TEXT", kinds)
 
+    def test_max_palette_text_share(self):
+        """v3.7: optional cap on whitelisted-colour text share (P03/35571); 0 = no cap."""
+        prs, s = _base_deck()
+        _tb(s, 3.39, 6.0, 16.0, 0.9, "青字术语", size=18, color="0097A7")
+        rc, d, _ = _run(prs, ["--allow-text-colors", "0097A7"])
+        self.assertEqual(rc, 0, d.get("problems"))
+        self.assertGreater(d["per_slide"][0]["palette_share"], 0.0)
+        rc2, d2, _ = _run(prs, ["--allow-text-colors", "0097A7", "--max-palette-text-share", "0.05"])
+        self.assertEqual(rc2, 1)
+        self.assertTrue(any("palette-coloured text share" in p for p in d2["problems"]), d2["problems"])
+        rc3, d3, _ = _run(prs, ["--allow-text-colors", "0097A7", "--max-palette-text-share", "0.90"])
+        self.assertEqual(rc3, 0, d3.get("problems"))
+        self.assertEqual(d3["thresholds"]["max_palette_text_share"], 0.9)
+
     def test_nav_strip_exempts_margin_only_for_text_inside(self):
         """S02: text fully inside the left nav strip is exempt from MARGIN (and nothing else)."""
         prs, _ = _new()

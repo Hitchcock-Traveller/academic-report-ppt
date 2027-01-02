@@ -10,6 +10,7 @@ Usage:
                                    [--ban-notes] [--black-only] [--json]
                                    [--allow-white-text] [--accent-text HEX]
                                    [--allow-text-colors HEX,HEX,...]
+                                   [--max-palette-text-share FLOAT]
                                    [--nav-strip-cm FLOAT]
 
 Checks (per slide):
@@ -273,6 +274,7 @@ def slide_report(slide, idx, sw_in, sh_in, args):
                     if c.strip()}
     accent_chars = 0
     total_chars = 0
+    allow_chars = 0
     for tn, tb, shp in texts:
         total_chars += len(shp.text_frame.text.replace(" ", ""))
         for text, rgb in text_runs(shp):
@@ -285,6 +287,7 @@ def slide_report(slide, idx, sw_in, sh_in, args):
                     accent_chars += len(text.replace(" ", ""))
                     continue
                 if hexv in allow_colors:
+                    allow_chars += len(text.replace(" ", ""))
                     continue
                 if args.allow_white_text and min(r, g, b) >= 238:
                     continue
@@ -296,6 +299,7 @@ def slide_report(slide, idx, sw_in, sh_in, args):
                 if r.font.size is not None:
                     sizes.append(r.font.size.pt)
     accent_share = round(accent_chars / max(1, total_chars), 3)
+    palette_share = round(allow_chars / max(1, total_chars), 3)
     # ---- 3. banned notes / disclaimers ----
     joined = "\n".join(shp.text_frame.text for _, _, shp in texts)
     note_bad = [w for w in BANNED_NOTE if w in joined]
@@ -325,7 +329,7 @@ def slide_report(slide, idx, sw_in, sh_in, args):
         "slide": idx, "overlaps": hits, "colour_bad": colour_bad,
         "note_bad": note_bad, "body_cjk": body_cjk, "text_blocks": blocks,
         "title_guess": title_txt[:30], "title_cjk": title_cjk, "title_wraps": title_wraps,
-        "accent_share": accent_share,
+        "accent_share": accent_share, "palette_share": palette_share,
     }
 
 
@@ -346,6 +350,8 @@ def main(argv=None) -> int:
     ap.add_argument("--allow-text-colors", default="", metavar="HEX,HEX,...",
                     help="style palette whitelist of explicit text colours, e.g. P03/35571: "
                          "0097A7,00B050,7030A0,1F4E79,EF8600 (exact hex; theme colours still fail)")
+    ap.add_argument("--max-palette-text-share", type=float, default=0.0, metavar="FLOAT",
+                    help="cap on share of chars in --allow-text-colors whitelist colours (0=off; e.g. 0.20)")
     ap.add_argument("--nav-strip-cm", type=float, default=0.0, metavar="FLOAT",
                     help="S02 left nav strip width in cm (35571 measured 4.88); exempts ONLY "
                          "text boxes lying fully inside [0,F] x [0,H] from the margin check")
@@ -388,6 +394,9 @@ def main(argv=None) -> int:
         if r.get("accent_share", 0) > 0.12:
             problems.append("slide %d: accent text share %.0f%% > 12%%" % (
                 r["slide"], r["accent_share"] * 100))
+        if args.max_palette_text_share > 0 and r.get("palette_share", 0) > args.max_palette_text_share:
+            problems.append("slide %d: palette-coloured text share %.0f%% > %.0f%%" % (
+                r["slide"], r["palette_share"] * 100, args.max_palette_text_share * 100))
     result = {
         "file": args.deck, "slides": len(rows),
         "thresholds": {"max_body_chars": args.max_body_chars,
@@ -396,7 +405,8 @@ def main(argv=None) -> int:
                        "allow_white_text": args.allow_white_text,
                        "accent_text": args.accent_text,
                        "allow_text_colors": args.allow_text_colors,
-                       "nav_strip_cm": args.nav_strip_cm},
+                       "nav_strip_cm": args.nav_strip_cm,
+                       "max_palette_text_share": args.max_palette_text_share},
         "per_slide": rows, "problems": problems, "pass": not problems,
     }
     if args.json:
