@@ -117,8 +117,22 @@ description: 科研学术智能体团队的科研汇报 PPT 固定工作流（v3
 5. 验证输出：check_deck / check_style / check_layout / officecli / 截图复核 / reviewer verdict
 6. 边界：未改动文件与已知未覆盖项
 
+## 复刻参考 PPT（抓重点 · 取精华 · 抓大放小）
+
+复刻任何一份参考 PPT 时，**先读 `references/replicate-checklist.md`**（Hitchcock 2027-01-02 定），
+必抓 6 条：① 所有图都要有坐标系且刻度有数值 ② 标题/副标题/结论句居中于内容区中心
+③ 字号层级 + 加粗规则（**页标题不粗**）④ 学方法页图风格（两图+箭头 / 上图+两级 bullets /
+**同一图带 + 红色虚线框逐页右移**）⑤ 学数据页摆放形式（三线表+爆炸徽章 / 公式+橙 brace 标注 /
+四象限 / 表+bullets / small multiples）⑥ 强制网格（右缘统一 33.57、行高 1.19、bullet 顺延）。
+**可放掉**：图内容必须换成自己的（3D 点云/自己数据），不逐像素抄图内细节，不搬 logo 与文字内容。
+
 ## Reference Files
 
+- **🌿 按需分支（不要每次加载）**：`references/gewu-slide-reverse-engineering.md`
+  —— **格物 · 幻灯片逆向工程**。**仅当用户明确要求「复刻 / 临摹 / 仿照 / 学某份 PPT」时才读**；
+  普通汇报任务不要加载它。它是主干上的一条树枝：九维实测审计（字体/矢量图形/网格对齐/配色/表格图表/
+  视觉重心与叙事/逐页逐元素全清单/PDF 结构与绘制顺序/资产与形状语法）→ 7 份规格落盘 → 模板强制 → 门禁锁定。
+- `references/replicate-checklist.md`：**复刻参考 PPT 的 6 条必抓 + 可放掉清单 + 参考库**（2027-01-02）
 - `references/chart-choice.md`：**高级图表选型**（任务→图型表、实现配方、禁止清单）
 - `references/layout-research.md`：**学术 PPT 排版调研 + 版式规范**（Naegle 2021 / Rougier 2014 → 几何/元素预算/零遮挡）
 - `references/style-gallery.md`：**10 套风格 S01–S10 + 场景→风格表**（来自 ICML 2024 oral slides；v3.2）

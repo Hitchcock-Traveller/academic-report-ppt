@@ -221,6 +221,31 @@ class CheckLayoutUnit(unittest.TestCase):
         kinds = [h["kind"] for h in d["per_slide"][0]["overlaps"]]
         self.assertIn("MARGIN", kinds)
 
+    def test_margin_box_override_allows_edge_text(self):
+        """--margin-box-cm re-bases the envelope (35571 实测基线) without disabling OFFSLIDE."""
+        prs, s = _base_deck()
+        _tb(s, 30.0, 6.0, 3.5, 0.8, "靠右缘", size=16)
+        rc0, d0, _ = _run(prs)
+        self.assertEqual(rc0, 1)
+        self.assertIn("MARGIN", [h["kind"] for h in d0["per_slide"][0]["overlaps"]])
+        rc1, d1, _ = _run(prs, ("--margin-box-cm", "0.10,33.70,0.60,18.90"))
+        self.assertEqual(rc1, 0, d1["per_slide"][0]["overlaps"])
+        self.assertEqual(d1["per_slide"][0]["overlaps"], [])
+
+    def test_margin_box_override_keeps_offslide(self):
+        prs, s = _base_deck()
+        _tb(s, 32.0, 6.0, 4.0, 0.8, "出画布", size=16)
+        rc, d, _ = _run(prs, ("--margin-box-cm", "0.10,33.70,0.60,18.90"))
+        self.assertEqual(rc, 1)
+        self.assertIn("OFFSLIDE", [h["kind"] for h in d["per_slide"][0]["overlaps"]])
+
+    def test_margin_box_bad_value_falls_back(self):
+        prs, s = _base_deck()
+        _tb(s, 1.5, 6.0, 8.0, 0.8, "贴左边", size=16)
+        rc, d, _ = _run(prs, ("--margin-box-cm", "abc"))
+        self.assertEqual(rc, 1)
+        self.assertIn("MARGIN", [h["kind"] for h in d["per_slide"][0]["overlaps"]])
+
     def test_text_overflow_fails(self):
         prs, s = _base_deck()
         # narrow box + long text at 18pt => estimated 2-3 wrapped lines > box height

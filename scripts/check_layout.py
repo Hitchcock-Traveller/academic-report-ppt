@@ -250,6 +250,15 @@ def slide_report(slide, idx, sw_in, sh_in, args):
     # box_in() returns inches -> convert the 10% content box from cm to inches
     L_M, R_M, T_M, B_M = ((3.39 - 0.45) / 2.54, (33.87 - 3.39 + 0.45) / 2.54,
                           (1.91 - 0.45) / 2.54, 18.35 / 2.54)
+    margin_box = (getattr(args, "margin_box_cm", "") or "").strip()
+    if margin_box:
+        try:
+            parts = [float(v) for v in margin_box.split(",")]
+        except ValueError:
+            parts = []
+        if len(parts) == 4:
+            L_M, R_M, T_M, B_M = (parts[0] / 2.54, parts[1] / 2.54,
+                                  parts[2] / 2.54, parts[3] / 2.54)
     strip_in = float(getattr(args, "nav_strip_cm", 0.0) or 0.0) / 2.54
 
     def in_nav_strip(box) -> bool:
@@ -355,6 +364,10 @@ def main(argv=None) -> int:
     ap.add_argument("--nav-strip-cm", type=float, default=0.0, metavar="FLOAT",
                     help="S02 left nav strip width in cm (35571 measured 4.88); exempts ONLY "
                          "text boxes lying fully inside [0,F] x [0,H] from the margin check")
+    ap.add_argument("--margin-box-cm", default="", metavar="L,R,T,B",
+                    help="override the margin envelope in cm (default L=2.94 R=30.93 T=1.46 "
+                         "B=18.35). Use when replicating a measured reference deck whose "
+                         "content runs to the page edge (e.g. 35571: 0.13,33.68,0.68,18.87)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
